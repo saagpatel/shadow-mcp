@@ -1,10 +1,11 @@
 [project]
 name = "shadow-mcp"
-version = "0.2.0"
-description = "Discover and risk-grade the MCP servers actually present on this machine. Local-first shadow-MCP inventory."
+version = "0.3.0"
+description = "Final release. Server discovery moved into MCPAudit (pip install mcp-audits): run mcp-audit inspect --include-discovered --from-claude-cli --running."
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
+classifiers = ["Development Status :: 7 - Inactive"]
 authors = [{ name = "Saagar Patel" }]
 dependencies = [
     "pydantic>=2",
@@ -27,10 +28,14 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["pytest>=8", "ruff>=0.17.0", "mypy>=2.4.0"]
+dev = ["pytest>=8", "ruff>=0.17.0", "mypy>=2.4.0", "hatchling>=1.32.4,<2"]
 
 [project.scripts]
 shadow-mcp = "shadow_mcp.cli:main"
+
+[project.urls]
+Successor = "https://github.com/saagpatel/MCPAudit"
+Source = "https://github.com/saagpatel/shadow-mcp"
 
 [build-system]
 requires = ["hatchling>=1.32.4,<2"]

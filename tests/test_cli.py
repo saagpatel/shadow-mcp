@@ -93,3 +93,11 @@ def test_sources_subcommand(fake_home, capsys):
     out = capsys.readouterr().out
     assert "codex" in out
     assert "claude_code" in out
+
+
+def test_final_notice_goes_to_stderr_only(fake_home, capsys):
+    rc = main(["discover", "--home", str(fake_home), "--no-processes", "--no-cli"])
+    captured = capsys.readouterr()
+    assert rc == 0
+    assert "last release" in captured.err and "mcp-audit inspect" in captured.err
+    assert "last release" not in captured.out
