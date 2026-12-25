@@ -16,3 +16,14 @@ build/
 # never commit a captured inventory of a real machine
 /out/
 *.inventory.json
+
+# Keys and signing files never belong in Git
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.p8
+*.key
+id_ed25519
+*.mobileprovision
