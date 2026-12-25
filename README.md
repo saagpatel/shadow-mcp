@@ -2,7 +2,7 @@
 <!-- mcp-name: io.github.saagpatel/shadow-mcp -->
 
 > **Final release (0.3.0).** shadow-mcp's discovery has moved into
-> [MCPAudit](https://github.com/saagpatel/MCPAudit) (PyPI: `mcp-audits`, 4.0.0 or newer).
+> [MCPAudit](https://github.com/saagpatel/MCPAudit) (PyPI: `mcp-audits`, 4.1.0 or newer).
 > This tool keeps working and prints this notice on every run, but it will get no further updates.
 > The one repository to follow is MCPAudit, and its guide is
 > [docs/SOURCES.md](https://github.com/saagpatel/MCPAudit/blob/main/docs/SOURCES.md).
