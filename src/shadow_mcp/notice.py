@@ -2,7 +2,7 @@
 
 NOTICE = (
     "shadow-mcp 0.3.0 is the last release. Server discovery moved into MCPAudit "
-    "(PyPI: mcp-audits, the release after 4.0.0). Replace:\n"
+    "(PyPI: mcp-audits, 4.0.0 or newer). Replace:\n"
     "  shadow-mcp discover  ->  mcp-audit inspect --include-discovered "
     "--from-claude-cli --running\n"
     "  shadow-mcp scan      ->  mcp-audit check --include-discovered "
