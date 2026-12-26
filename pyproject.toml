@@ -1,7 +1,7 @@
 [project]
 name = "shadow-mcp"
 version = "0.3.0"
-description = "Final release. Server discovery moved into MCPAudit (pip install mcp-audits): run mcp-audit inspect --include-discovered --from-claude-cli --running."
+description = "Final release. Server discovery moved into MCPAudit; install mcp-audits 4.2.0 or newer separately and run mcp-audit inspect --include-discovered --from-claude-cli --running."
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
@@ -22,6 +22,8 @@ dependencies = [
     # version bump on either engine is a contract change that must fail at
     # resolve time, not mid-scan. The mcp cap stays <2 so a fresh uvx resolve
     # can't pull a v2 alpha that breaks the FastMCP API.
+    # In practice this is 2.7.0 at most: from 2.8 on, mcp-audits needs mcp 2, while
+    # shadow-mcp and mcp-trust need mcp 1. So 2.12.1 cannot be the lower limit here.
     "mcp-audits>=2.3,<3",
     "mcp-trust>=0.1.0,<1",
     "anyio>=4,<5",
