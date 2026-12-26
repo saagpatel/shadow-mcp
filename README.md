@@ -26,7 +26,7 @@
 >   files unless you add `--connect-project-configs`.
 > - `mcp-audit serve` does not list Codex servers, extensions or running processes. Use `inspect`
 >   or `check` for those.
-> - `--home` and `--format markdown` have no equivalent.
+> - Instead of `--home`, set `HOME` for the run. `--format markdown` has no equivalent.
 
 Discover and risk-grade the MCP servers actually present on **this** machine.
 
