@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from collections import Counter
 
-from .identity import normalize_name, relaxed_name, signature
+from .identity import OPEN, normalize_name, relaxed_name, signature
 from .models import DiscoveredServer, InventoryEntry, ServerSpec
 
 
@@ -66,7 +66,9 @@ def build_inventory(discovered: list[DiscoveredServer]) -> list[InventoryEntry]:
         uf.find(i)  # ensure node exists
         sig = signature(d.spec)
         nkey = normalize_name(d.name)
-        if sig in sig_rep:
+        if sig.endswith(OPEN):
+            pass  # not known well enough to call two of them the same server
+        elif sig in sig_rep:
             uf.union(sig_rep[sig], i)
         else:
             sig_rep[sig] = i

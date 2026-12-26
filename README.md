@@ -4,6 +4,11 @@
 > **Final release (0.3.0).** shadow-mcp's discovery has moved into
 > [MCPAudit](https://github.com/saagpatel/MCPAudit) (PyPI: `mcp-audits`, 4.2.0 or newer).
 > This tool keeps working and prints this notice on every run, but it will get no further updates.
+>
+> **Install MCPAudit separately,** for example with `uv tool install mcp-audits`. The two cannot
+> share an environment: shadow-mcp needs `mcp-audits` 2.7 or older, which has neither `inspect` nor
+> `check`. `pip install mcp-audits` next to shadow-mcp keeps that old version.
+>
 > The one repository to follow is MCPAudit, and its guide is
 > [docs/SOURCES.md](https://github.com/saagpatel/MCPAudit/blob/main/docs/SOURCES.md).
 >
@@ -136,7 +141,9 @@ connected behavior requires its own explicitly authorized qualification.
   *executes* servers, and only when you explicitly ask.)
 - **Secrets stay out.** We record env variable *names* (to flag secret-bearing
   servers per MCP01) but never their values. Inline credentials in command
-  arguments, URLs, and process parent commands are redacted before storage. A
+  arguments, URLs, and process parent commands are redacted before storage. In
+  JSON output, `args` and `url` can still show the value of an option or URL part
+  that shadow-mcp does not know as secret: look before you share. A
   captured inventory still contains local paths and hostnames, so treat
   `*.inventory.json` as private (it is git-ignored by default).
 
