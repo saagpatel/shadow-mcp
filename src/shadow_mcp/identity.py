@@ -170,6 +170,8 @@ def _image(args: list[str]) -> str:
     for a in words:
         if a in _RUN_VALUES:
             next(words, None)
+        elif a == _REDACTED:
+            return OPEN  # hidden because of the word before it, such as --name=token-server
         elif not a.startswith("-"):
             return re.sub(r":[^/:]*$", "", a.split("@", 1)[0]).lower() or OPEN
         elif "=" not in a and a not in _RUN_SWITCHES:

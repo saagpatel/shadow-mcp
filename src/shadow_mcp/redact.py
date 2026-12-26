@@ -34,6 +34,9 @@ _INLINE_OPTION = re.compile(
     rf"(?i)((?:^|[\s\"'])(?:-{{1,2}}{_NAME}(?:\s+|=)|{_NAME}=))(?:\"[^\"]*\"|'[^']*'|[^\s\"']+)"
 )
 
+# `--header=X-Auth-Token:Bearer XYZ`, split by ps: the scheme alone is not the secret yet.
+_SCHEME_ONLY = re.compile(r"(?i):\s*(?:bearer|basic|token)$")
+
 # Known credential SHAPES — caught regardless of the surrounding flag name, so a
 # bearer token / provider key in a command line is redacted even when its flag
 # (e.g. --header) is not in our secret vocabulary. Specific prefixes keep the
@@ -55,6 +58,13 @@ def scrub_value_shapes(text: str) -> str:
     return _SECRET_VALUE.sub(_REDACTED, text)
 
 
+def _scrub_inline(text: str) -> str:
+    text = _INLINE_HEADER.sub(rf"\1{_REDACTED}", text)
+    if any(c.isspace() for c in text):
+        text = _INLINE_OPTION.sub(rf"\1{_REDACTED}", text)
+    return text
+
+
 def scrub_args(args: list[str]) -> list[str]:
     out: list[str] = []
     redact_next = False
@@ -66,22 +76,23 @@ def scrub_args(args: list[str]) -> list[str]:
         if "=" in a:
             key, _, value = a.partition("=")
             if value and _SECRET.search(key.lstrip("-")):
-                out.append(f"{key}={_REDACTED}")
+                out.append(f"{_scrub_inline(key)}={_REDACTED}")
                 continue
         given = a
         # URLs can contain userinfo and query credentials, so use the URL
         # scrubber before the general credential-shape backstop.
         if "://" in a:
             a = scrub_url(a)
-        a = _INLINE_HEADER.sub(rf"\1{_REDACTED}", a)
-        if any(c.isspace() for c in a):
-            a = _INLINE_OPTION.sub(rf"\1{_REDACTED}", a)
+        a = _scrub_inline(a)
         a = scrub_value_shapes(a)
         out.append(a)
         # The secret is the following token: `--api-key XYZ`, or `--header=X-API-Key: XYZ`
         # split at the space by ps. Not if this token held the value itself.
         redact_next = (
-            a == given and _REDACTED not in a and a.startswith("-") and bool(_SECRET.search(a))
+            (a == given or bool(_SCHEME_ONLY.search(given)))
+            and _REDACTED not in given
+            and a.startswith("-")
+            and bool(_SECRET.search(a))
         )
     return out
 
