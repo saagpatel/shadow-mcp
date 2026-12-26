@@ -48,6 +48,16 @@ _SWITCHES = set(
     "--isolated --refresh --no-cache -n --no-config --native-tls --system-certs -v --verbose -U "
     "--upgrade --bun --lfs --frozen --locked --no-sync -u -B -E -I -S -O -A --allow-all".split()
 )
+# `docker run`: the image tells two servers apart, not the word "docker".
+_CONTAINER_TOOLS = {"docker", "podman"}
+_RUN_VALUES = set(
+    "-e --env --env-file -v --volume --mount -p --publish --name --network --net -w --workdir "
+    "-u --user --entrypoint --platform --pull -l --label -m --memory --cpus --add-host -h "
+    "--hostname --restart --cap-add --cap-drop --security-opt --tmpfs --gpus --dns".split()
+)
+_RUN_SWITCHES = set(
+    "-i -t -it -ti -d --rm --init --interactive --tty --detach --privileged --read-only -P".split()
+)
 _SHELL_SYNTAX = re.compile(r"[;&|<>`\n]|\$\(")
 
 
@@ -149,6 +159,23 @@ def _package_token(pkg: str) -> str:
     return os.path.basename(pkg).lower() if "/" in pkg and not pkg.startswith("@") else pkg.lower()
 
 
+def _image(args: list[str]) -> str:
+    """The image of ``docker run ARGS`` without tag, ``OPEN`` if it is not certain."""
+    if args[:1] == ["container"]:
+        args = args[1:]
+    if args[:1] != ["run"]:
+        return OPEN
+    words = iter(args[1:])
+    for a in words:
+        if a in _RUN_VALUES:
+            next(words, None)
+        elif not a.startswith("-"):
+            return re.sub(r":[^/:]*$", "", a.split("@", 1)[0]).lower() or OPEN
+        elif "=" not in a and a not in _RUN_SWITCHES:
+            return OPEN
+    return OPEN
+
+
 def _shell_words(text: str) -> list[str] | None:
     """The words of a simple ``sh -c`` command, None if it is more than one command."""
     if _SHELL_SYNTAX.search(text):
@@ -201,6 +228,10 @@ def stdio_reference(spec: ServerSpec) -> str:
             return _package_token(pkg)
         if args:
             return f"{base} {OPEN}"
+
+    if base in _CONTAINER_TOOLS and args:
+        image = _image(args)
+        return f"{base} {OPEN}" if image == OPEN else image
 
     if base in LAUNCHERS:
         mod = _module_after_m(args)

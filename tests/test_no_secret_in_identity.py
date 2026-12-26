@@ -37,6 +37,10 @@ def _sig(command: str, *args: str) -> str:
             ["-y", f"https://u:{S}@example.invalid/p.tgz?x={S}"],
             "cmd:https://example.invalid/p.tgz",
         ),
+        ("docker", ["run", "--unknown", S, "img/a"], "cmd:docker (not shown)"),
+        ("docker", ["run", "-i", "--rm", "-e", f"X={S}", "ghcr.io/o/a:1.2"], "cmd:ghcr.io/o/a"),
+        ("docker", ["run", f"--env=X={S}", "localhost:5000/a"], "cmd:localhost:5000/a"),
+        ("docker", ["exec", "-i", "box", "tool"], "cmd:docker (not shown)"),
         # Known options keep the package and the script.
         ("npx", ["--token", S, "-y", "pkg@1.0"], "cmd:pkg"),
         ("npx", ["-y", "--quiet", "@scope/pkg@1.0"], "cmd:@scope/pkg"),
@@ -91,6 +95,20 @@ def test_two_servers_are_not_merged_because_a_value_is_hidden(option: str) -> No
         block, source="claude_code", location="/x/.claude.json", scope="user"
     )
     assert len(build_inventory(found)) == 2
+
+
+def test_two_docker_servers_stay_two_and_the_same_image_merges() -> None:
+    def found(images: dict[str, str]) -> int:
+        block = {
+            n: {"command": "docker", "args": ["run", "-i", "--rm", i]} for n, i in images.items()
+        }
+        servers = parse_mcp_servers_block(
+            block, source="claude_code", location="/x/.claude.json", scope="user"
+        )
+        return len(build_inventory(servers))
+
+    assert found({"one": "img/a", "two": "img/b"}) == 2
+    assert found({"one": "img/a:1", "two": "img/a:2"}) == 1
 
 
 def test_json_report_shows_an_unknown_value_only_in_args(
