@@ -17,6 +17,16 @@
 > | `--json PATH` | `--output-json PATH` |
 > | `mcp-serve` | `mcp-audit serve` |
 > | `grade-missing` | no equivalent: MCPAudit grades by capability, not by an mcp-trust registry |
+>
+> What MCPAudit does differently:
+>
+> - It reads the `.mcp.json` of the project you are in, not of every project under `~/Projects`.
+>   Run it once in each project.
+> - With `--connect-all` it also connects to remote servers. It leaves out servers from project
+>   files unless you add `--connect-project-configs`.
+> - `mcp-audit serve` does not list Codex servers, extensions or running processes. Use `inspect`
+>   or `check` for those.
+> - `--home` and `--format markdown` have no equivalent.
 
 Discover and risk-grade the MCP servers actually present on **this** machine.
 
