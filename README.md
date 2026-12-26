@@ -6,8 +6,8 @@
 > This tool keeps working and prints this notice on every run, but it will get no further updates.
 >
 > **Install MCPAudit separately,** for example with `uv tool install mcp-audits`. The two cannot
-> share an environment: shadow-mcp needs `mcp-audits` 2.7 or older, which has none of the commands
-> below. `pip install mcp-audits` next to shadow-mcp keeps that old version.
+> share an environment: shadow-mcp needs `mcp-audits` 2.7 or older, which has neither `inspect` nor
+> `check`. `pip install mcp-audits` next to shadow-mcp keeps that old version.
 >
 > The one repository to follow is MCPAudit, and its guide is
 > [docs/SOURCES.md](https://github.com/saagpatel/MCPAudit/blob/main/docs/SOURCES.md).

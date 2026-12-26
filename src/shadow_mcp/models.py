@@ -72,6 +72,8 @@ class ServerSpec(BaseModel):
     @model_validator(mode="after")
     def _scrub_inline_secrets(self) -> ServerSpec:
         """Single chokepoint: no inline secret in args/url ever reaches storage."""
+        if self.command and any(c.isspace() for c in self.command):
+            self.command = scrub_args([self.command])[0]  # a whole command line in `command`
         if self.args:
             self.args = scrub_args(self.args)
         if self.url:

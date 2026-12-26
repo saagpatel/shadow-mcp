@@ -58,6 +58,7 @@ _RUN_VALUES = set(
 _RUN_SWITCHES = set(
     "-i -t -it -ti -d --rm --init --interactive --tty --detach --privileged --read-only -P".split()
 )
+_SHELL_OPTIONS = set("-c -lc -ic -l -i -e -x --login --noprofile --norc".split())
 _SHELL_SYNTAX = re.compile(r"[;&|<>`\n]|\$\(")
 
 
@@ -154,7 +155,7 @@ def _first_word(args: list[str], *, package: bool) -> str | None:
 def _package_token(pkg: str) -> str:
     """A package without version. A package URL loses its login, query and fragment."""
     if "://" in pkg:
-        return re.sub(r"//[^/]*@", "//", re.split(r"[?#]", pkg, maxsplit=1)[0]).lower()
+        return re.split(r"[?#]", re.sub(r"//[^/]*@", "//", pkg), maxsplit=1)[0].lower()
     pkg = _strip_version(pkg)
     return os.path.basename(pkg).lower() if "/" in pkg and not pkg.startswith("@") else pkg.lower()
 
@@ -191,6 +192,8 @@ def _shell_words(text: str) -> list[str] | None:
 
 def _module_after_m(args: list[str]) -> str | None:
     for i, a in enumerate(args):
+        if a.lower().endswith(SCRIPT_EXTS):
+            return None  # `app.py -m VALUE`: the option belongs to the script
         if a == "-m" and i + 1 < len(args):
             return args[i + 1]
     return None
@@ -199,8 +202,13 @@ def _module_after_m(args: list[str]) -> str | None:
 def stdio_reference(spec: ServerSpec) -> str:
     """Reduce a stdio command+args to its stable identity token."""
     cmd = (spec.command or "").strip()
-    base = os.path.basename(cmd).lower()
     args = list(spec.args)
+    if re.search(r"\s-", cmd):  # a whole command line in `command`
+        words = _shell_words(cmd)
+        if words is None:
+            return OPEN
+        cmd, args = words[0], words[1:] + args
+    base = os.path.basename(cmd).lower()
     # The path a generic-script token is derived from; advances past a shim so we
     # disambiguate by the *real* script's dir, not the shell's ("sh").
     ref = cmd
@@ -218,12 +226,16 @@ def stdio_reference(spec: ServerSpec) -> str:
             if base in SHIMS:
                 return f"{shim} {OPEN}"
         elif nxt:
+            option = args[args.index(nxt) - 1] if args.index(nxt) else ""
+            if option.startswith("-") and "=" not in option and option not in _SHELL_OPTIONS:
+                return f"{shim} {OPEN}"
             base = os.path.basename(nxt).lower()
             args = args[args.index(nxt) + 1 :] if nxt in args else args
             ref = nxt
 
     if base in PACKAGE_RUNNERS:
-        pkg = _first_word(args, package=True)
+        short = "--python" if base == "uvx" else "--package"
+        pkg = _first_word([short if a == "-p" else a for a in args], package=True)
         if pkg and pkg != OPEN:
             return _package_token(pkg)
         if args:
@@ -234,7 +246,7 @@ def stdio_reference(spec: ServerSpec) -> str:
         return f"{base} {OPEN}" if image == OPEN else image
 
     if base in LAUNCHERS:
-        mod = _module_after_m(args)
+        mod = None if base in {"node", "bun", "deno"} else _module_after_m(args)
         if mod:
             return mod.lower()
         script = _first_word([a for a in args if a not in PACKAGE_RUNNERS], package=False)

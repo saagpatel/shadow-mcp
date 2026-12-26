@@ -18,17 +18,16 @@ _SECRET = re.compile(
 _URL_QUERY_SECRET = re.compile(
     r"(?i)([?&](?:token|secret|password|auth|apikey|api[-_]?key|access[-_]?token|key)[^=]*=)[^&\s]*"
 )
-_URL_USERINFO = re.compile(r"(//[^/@:?#\s]*:)[^/?#\s]*@")
+_URL_USERINFO = re.compile(r"(//[^/@\s]+:)[^/@\s]+@")
+_URL_PASSWORD_WITH_AT = re.compile(r"(//[^/@:?#\s]*:)[^/?#\s]*@")
 # A login without a colon is often a token: https://TOKEN@host. "git@" is a fixed name.
 _URL_USER_ONLY = re.compile(r"//(?!git@)[^/@:?#\s]+@")
-
-_OPTION = re.compile(r"--?[\w.-]+")
 
 # A secret inside one argument: `sh -c "tool --api-key XYZ"` or a header such as
 # `X-API-Key: XYZ`. A header value ends at the closing quote, everything else at a space.
 _NAME = (
-    r"[\w.-]*(?:authorization|token|secret|password|passwd|credential|api[-_]?key|access[-_]?key)"
-    r"[\w.-]*"
+    r"[\w.-]{0,80}(?:authorization|token|secret|password|passwd|credential|api[-_]?key|"
+    r"access[-_]?key)[\w.-]{0,80}"
 )
 _INLINE_HEADER = re.compile(rf"(?i)((?:^|[\s\"'=]){_NAME}\s*:\s*)[^\"'\n]+")
 _INLINE_OPTION = re.compile(
@@ -69,11 +68,7 @@ def scrub_args(args: list[str]) -> list[str]:
             if value and _SECRET.search(key.lstrip("-")):
                 out.append(f"{key}={_REDACTED}")
                 continue
-        if _OPTION.fullmatch(a) and _SECRET.search(a):
-            # secret value is the following token: `--api-key XYZ`
-            redact_next = True
-            out.append(a)
-            continue
+        given = a
         # URLs can contain userinfo and query credentials, so use the URL
         # scrubber before the general credential-shape backstop.
         if "://" in a:
@@ -81,12 +76,19 @@ def scrub_args(args: list[str]) -> list[str]:
         a = _INLINE_HEADER.sub(rf"\1{_REDACTED}", a)
         if any(c.isspace() for c in a):
             a = _INLINE_OPTION.sub(rf"\1{_REDACTED}", a)
-        out.append(scrub_value_shapes(a))
+        a = scrub_value_shapes(a)
+        out.append(a)
+        # The secret is the following token: `--api-key XYZ`, or `--header=X-API-Key: XYZ`
+        # split at the space by ps. Not if this token held the value itself.
+        redact_next = (
+            a == given and _REDACTED not in a and a.startswith("-") and bool(_SECRET.search(a))
+        )
     return out
 
 
 def scrub_url(url: str) -> str:
     url = _URL_USERINFO.sub(rf"\1{_REDACTED}@", url)
+    url = _URL_PASSWORD_WITH_AT.sub(rf"\1{_REDACTED}@", url)
     url = _URL_USER_ONLY.sub(f"//{_REDACTED}@", url)
     url = _URL_QUERY_SECRET.sub(rf"\1{_REDACTED}", url)
     return scrub_value_shapes(url)
