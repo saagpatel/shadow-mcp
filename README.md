@@ -1,6 +1,33 @@
 # shadow-mcp
 <!-- mcp-name: io.github.saagpatel/shadow-mcp -->
 
+> **Final release (0.3.0).** shadow-mcp's discovery has moved into
+> [MCPAudit](https://github.com/saagpatel/MCPAudit) (PyPI: `mcp-audits`, 4.2.0 or newer).
+> This tool keeps working and prints this notice on every run, but it will get no further updates.
+> The one repository to follow is MCPAudit, and its guide is
+> [docs/SOURCES.md](https://github.com/saagpatel/MCPAudit/blob/main/docs/SOURCES.md).
+>
+> | shadow-mcp | MCPAudit |
+> |---|---|
+> | `shadow-mcp discover` | `mcp-audit inspect --include-discovered --from-claude-cli --running` |
+> | `shadow-mcp scan` | `mcp-audit check --include-discovered --from-claude-cli --running` |
+> | `shadow-mcp scan --connect`, `deep-scan` | `mcp-audit check --include-discovered --connect-all --connect-sources` (or `--connect --server ID` for one) |
+> | `shadow-mcp sources` | `mcp-audit inspect --include-discovered --details` |
+> | `--no-processes`, `--no-cli` | leave out `--running`, `--from-claude-cli` |
+> | `--json PATH` | `--output-json PATH` |
+> | `mcp-serve` | `mcp-audit serve` |
+> | `grade-missing` | no equivalent: MCPAudit grades by capability, not by an mcp-trust registry |
+>
+> What MCPAudit does differently:
+>
+> - It reads the `.mcp.json` of the project you are in, not of every project under `~/Projects`.
+>   Run it once in each project.
+> - With `--connect-all` it also connects to remote servers. It leaves out servers from project
+>   files unless you add `--connect-project-configs`.
+> - `mcp-audit serve` does not list Codex servers, extensions or running processes. Use `inspect`
+>   or `check` for those.
+> - Instead of `--home`, set `HOME` for the run. `--format markdown` has no equivalent.
+
 Discover and risk-grade the MCP servers actually present on **this** machine.
 
 Most MCP security tooling assumes you already have a list of servers to audit.

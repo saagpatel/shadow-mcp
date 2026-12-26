@@ -2,18 +2,18 @@
 	"$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
 	"name": "io.github.saagpatel/shadow-mcp",
 	"title": "shadow-mcp",
-	"description": "Local MCP server that reads MCP configurations and the process table, skips claude mcp list, and statically risk-grades configured servers.",
+	"description": "Final release: discovery moved into MCPAudit (mcp-audits on PyPI).",
 	"repository": {
 		"url": "https://github.com/saagpatel/shadow-mcp",
 		"source": "github"
 	},
-	"version": "0.2.0",
+	"version": "0.3.0",
 	"packages": [
 		{
 			"registryType": "pypi",
 			"registryBaseUrl": "https://pypi.org",
 			"identifier": "shadow-mcp",
-			"version": "0.2.0",
+			"version": "0.3.0",
 			"runtimeHint": "uvx",
 			"transport": { "type": "stdio" },
 			"packageArguments": [{ "type": "positional", "value": "mcp-serve" }]

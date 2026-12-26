@@ -23,6 +23,7 @@ from .config import DiscoveryPaths, GradingPaths
 from .grading import grade_inventory
 from .inventory import build_inventory
 from .models import GradedServer, Report, RiskAssessment
+from .notice import NOTICE
 from .report import build_report, render_markdown, render_terminal
 
 
@@ -262,6 +263,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
+    print(NOTICE, file=sys.stderr)  # stderr only: JSON on stdout and the MCP stream stay clean
     parser = build_parser()
     args = parser.parse_args(argv)
     if not getattr(args, "command", None):
