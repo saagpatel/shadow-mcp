@@ -36,6 +36,5 @@ pytest. Run `make build` to create the wheel and sdist.
 # Delivery
 
 Keep changes scoped to the requested behavior. Run the relevant checks and
-report their actual results. CI uses `.github/workflows/ci.yml`; tagged package
-publishing is configured in `.github/workflows/publish.yml` and requires the
-repository's PyPI trusted-publisher setup.
+report their actual results. CI uses `.github/workflows/ci.yml`. 0.3.0 is the
+final release, so the repository has no publishing workflow.
