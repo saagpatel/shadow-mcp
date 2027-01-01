@@ -123,8 +123,8 @@ make check
 The suite uses synthetic homes. Keep `SHADOW_MCP_RUN_CONNECT` unset: the
 explicitly opted-in connected test is a separate server-execution lane. CI runs
 the same aggregate gate on Python 3.11 through 3.15; see
-[the workflow](.github/workflows/ci.yml). `make build` creates the wheel and
-sdist used by [the release workflow](.github/workflows/publish.yml).
+[the workflow](.github/workflows/ci.yml). `make build` creates a wheel and
+sdist locally. 0.3.0 is the final release, so there is no publishing workflow.
 
 Do not use the normal `scan`, `discover`, `sources`, `grade-missing` or MCP tool
 calls as a development smoke: they inventory the machine by default. CLI
