@@ -16,12 +16,14 @@
 > |---|---|
 > | `shadow-mcp discover` | `mcp-audit inspect --include-discovered --from-claude-cli --running` |
 > | `shadow-mcp scan` | `mcp-audit check --include-discovered --from-claude-cli --running` |
-> | `shadow-mcp scan --connect`, `deep-scan` | `mcp-audit check --include-discovered --connect-all --connect-sources` (or `--connect --server ID` for one) |
+> | `shadow-mcp scan --connect`, `deep-scan` | `mcp-audit check --include-discovered --connect-all --connect-sources`, which starts every server it finds (or `--connect --server ID` for one) |
 > | `shadow-mcp sources` | `mcp-audit inspect --include-discovered --details` |
 > | `--no-processes`, `--no-cli` | leave out `--running`, `--from-claude-cli` |
 > | `--json PATH` | `--output-json PATH` |
 > | `mcp-serve` | `mcp-audit serve` |
 > | `grade-missing` | no equivalent: MCPAudit grades by capability, not by an mcp-trust registry |
+>
+> To review one config file without starting anything, use `mcp-audit check --config ./mcp.json`.
 >
 > What MCPAudit does differently:
 >
